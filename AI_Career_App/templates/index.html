@@ -1,0 +1,516 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerGPT Dashboard</title>
+<style>
+:root{
+  --bg:#edf3f8;
+  --sidebar:#12324a;
+  --sidebar-2:#0f2233;
+  --panel:#ffffff;
+  --soft:#f4f8fb;
+  --text:#0f172a;
+  --muted:#64748b;
+  --line:#dbe5ee;
+  --brand:#0f766e;
+  --accent:#1d4ed8;
+  --danger:#dc2626;
+  --shadow:0 24px 60px rgba(15,23,42,.10);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  font-family:Georgia,"Times New Roman",serif;
+  background:linear-gradient(135deg,#edf3f8,#f9fbfd);
+  color:var(--text);
+}
+#sidebar{
+  width:320px;
+  background:linear-gradient(180deg,var(--sidebar),var(--sidebar-2));
+  color:#fff;
+  padding:24px 20px;
+  overflow-y:auto;
+}
+.brand{
+  font-size:28px;
+  margin:0 0 6px;
+}
+.side-sub{
+  color:rgba(255,255,255,.74);
+  font-size:14px;
+  line-height:1.6;
+  margin-bottom:24px;
+}
+.section-title{
+  margin:18px 0 12px;
+  font-size:15px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.65);
+}
+.file-input{
+  width:100%;
+  padding:12px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);
+  color:#fff;
+}
+.primary-btn{
+  width:100%;
+  margin-top:12px;
+  padding:12px 14px;
+  border:none;
+  border-radius:14px;
+  font-size:14px;
+  font-weight:700;
+  color:#fff;
+  cursor:pointer;
+  background:linear-gradient(135deg,var(--brand),var(--accent));
+}
+.new-chat-btn{
+  width:100%;
+  margin:0 0 14px;
+  padding:12px 14px;
+  border:none;
+  border-radius:14px;
+  background:rgba(255,255,255,.10);
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+}
+.chatRow{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin-bottom:10px;
+}
+.chatItem{
+  flex:1;
+  padding:12px 14px;
+  border-radius:14px;
+  background:rgba(255,255,255,.08);
+  cursor:pointer;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  transition:.2s ease;
+}
+.chatItem:hover{background:rgba(255,255,255,.16)}
+.delBtn{
+  border:none;
+  border-radius:12px;
+  background:#8b1e2d;
+  color:#fff;
+  padding:10px 11px;
+  cursor:pointer;
+}
+#main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+#outputBox{
+  flex:1;
+  overflow-y:auto;
+  padding:28px;
+}
+.header-card{
+  background:linear-gradient(135deg,#ffffff,#f3f8fc);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:24px;
+  box-shadow:var(--shadow);
+  margin-bottom:22px;
+}
+.header-card h1{
+  margin:0 0 8px;
+  font-size:32px;
+}
+.header-card p{
+  margin:0;
+  color:var(--muted);
+  line-height:1.7;
+}
+.roleCard{
+  background:#fff;
+  padding:22px;
+  margin-bottom:18px;
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--line);
+  border-left:6px solid var(--accent);
+}
+.resumeCard{
+  background:#fffef7;
+  padding:18px;
+  border-radius:18px;
+  margin-bottom:18px;
+  border:1px solid #f3e4a6;
+  box-shadow:0 14px 30px rgba(15,23,42,.06);
+}
+.resumeCard a{
+  color:var(--accent);
+  text-decoration:none;
+}
+.userMsg{
+  background:linear-gradient(135deg,var(--accent),var(--brand));
+  color:#fff;
+  padding:14px 16px;
+  border-radius:18px 18px 4px 18px;
+  margin-bottom:12px;
+  max-width:68%;
+  margin-left:auto;
+}
+.aiMsg{
+  background:#fff;
+  padding:16px 18px;
+  border-radius:18px 18px 18px 4px;
+  margin-bottom:18px;
+  box-shadow:0 12px 24px rgba(15,23,42,.08);
+  border:1px solid var(--line);
+  max-width:72%;
+}
+#inputArea{
+  display:flex;
+  gap:12px;
+  border-top:1px solid var(--line);
+  padding:16px 20px;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);
+}
+#chatInput{
+  flex:1;
+  padding:14px 16px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  font-size:15px;
+  outline:none;
+}
+#chatInput:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px rgba(29,78,216,.10);
+}
+.send-btn{
+  padding:14px 18px;
+  border:none;
+  border-radius:16px;
+  background:linear-gradient(135deg,var(--brand),var(--accent));
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+}
+#loaderOverlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(255,255,255,.88);
+  z-index:999;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+}
+.loaderSpinner{
+  border:6px solid #e2e8f0;
+  border-top:6px solid var(--accent);
+  border-radius:50%;
+  width:64px;
+  height:64px;
+  animation:spin 1s linear infinite;
+  margin-bottom:18px;
+}
+@keyframes spin{
+  0%{transform:rotate(0deg)}
+  100%{transform:rotate(360deg)}
+}
+#progressContainer{
+  width:420px;
+  height:18px;
+  border-radius:999px;
+  background:#dbe5ee;
+  overflow:hidden;
+  margin-top:18px;
+}
+#progressBar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--brand),var(--accent));
+  transition:width .35s ease;
+}
+#progressPercent{
+  margin-top:10px;
+  font-weight:700;
+}
+.typing{font-style:italic;opacity:.75}
+@media (max-width:900px){
+  body{flex-direction:column;height:auto}
+  #sidebar{width:100%}
+  #main{min-height:100vh}
+  .userMsg,.aiMsg{max-width:100%}
+  #progressContainer{width:min(88vw,420px)}
+}
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <h1 class="brand">CareerGPT</h1>
+  <div class="side-sub">A structured AI workspace for resume analysis, role discovery, and professional career guidance.</div>
+
+  <div class="section-title">Resume Upload</div>
+  <form id="uploadForm">
+    <input class="file-input" type="file" id="resumeFile" name="file" required>
+    <button class="primary-btn" type="submit">Upload Resume</button>
+  </form>
+
+  <hr style="border:none;border-top:1px solid rgba(255,255,255,.14);margin:24px 0;">
+
+  <div class="section-title">Chat History</div>
+  <button class="new-chat-btn" onclick="createNewChat()">+ Start New Chat</button>
+  <div id="historyList"></div>
+</div>
+
+<div id="main">
+  <div id="outputBox">
+    <div class="header-card">
+      <h1>Career Advisory Workspace</h1>
+      <p>Upload a resume to generate ranked role suggestions, then continue the discussion with the AI advisor for deeper insights and guidance.</p>
+    </div>
+  </div>
+
+  <div id="inputArea">
+    <input type="text" id="chatInput" placeholder="Ask a question about your role fit, career path, or skills...">
+    <button class="send-btn" onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<div id="loaderOverlay">
+  <div class="loaderSpinner"></div>
+  <div id="loaderText">Processing...</div>
+  <div id="progressContainer"><div id="progressBar"></div></div>
+  <div id="progressPercent">0%</div>
+</div>
+
+<script>
+let session_id="{{session_id}}"
+let progress=0
+let progressInterval=null
+
+function startProgress(){
+  progress=0
+  document.getElementById("progressBar").style.width="0%"
+  document.getElementById("progressPercent").innerText="0%"
+  progressInterval=setInterval(()=>{
+    progress+=Math.random()*6
+    if(progress>90) progress=90
+    document.getElementById("progressBar").style.width=progress+"%"
+    document.getElementById("progressPercent").innerText=Math.floor(progress)+"%"
+  },400)
+}
+
+function finishProgress(){
+  clearInterval(progressInterval)
+  progress=100
+  document.getElementById("progressBar").style.width="100%"
+  document.getElementById("progressPercent").innerText="100%"
+}
+
+async function loadChatList(){
+  const response=await fetch("/chat_list")
+  const chats=await response.json()
+  const list=document.getElementById("historyList")
+  list.innerHTML=""
+
+  for(const id in chats){
+    const row=document.createElement("div")
+    row.className="chatRow"
+
+    const item=document.createElement("div")
+    item.className="chatItem"
+    item.innerText=chats[id]
+    item.onclick=()=>switchChat(id)
+
+    const del=document.createElement("button")
+    del.className="delBtn"
+    del.innerText="X"
+    del.title="Delete chat"
+    del.onclick=(e)=>{e.stopPropagation();deleteChat(id)}
+
+    row.appendChild(item)
+    row.appendChild(del)
+    list.appendChild(row)
+  }
+}
+
+async function deleteChat(id){
+  if(!confirm("Delete this chat permanently?")) return
+  const response=await fetch(`/chat/${id}`,{method:'DELETE'})
+  if(response.ok){
+    if(session_id===id){
+      session_id=""
+      document.getElementById("outputBox").innerHTML=""
+    }
+    loadChatList()
+  }else{
+    alert("Unable to delete chat")
+  }
+}
+
+function switchChat(id){
+  session_id=id
+  loadHistory(id)
+}
+
+async function loadHistory(id){
+  const response=await fetch(`/chat_history/${id}`)
+  const data=await response.json()
+  const box=document.getElementById("outputBox")
+  box.innerHTML=""
+
+  if(data.resumes){
+    data.resumes.forEach(resume=>{
+      box.innerHTML+=`
+      <div class="resumeCard">
+        <b>Resume Uploaded:</b> ${resume.filename}<br><br>
+        <a href="/view_resume/${resume.id}" target="_blank">View Resume</a> |
+        <a href="/download_resume/${resume.id}" target="_blank">Download Resume</a>
+      </div>
+      `
+      box.innerHTML+=`<h2>Role Suggestions</h2>`
+
+      resume.roles.forEach(item=>{
+        box.innerHTML+=`
+        <div class="roleCard">
+          <b>#${item.rank} ${item.title}</b><br>
+          Suitability Score: ${item.score}%<br><br>
+          ${item.description.replace(/\n/g,"<br>")}
+        </div>
+        `
+      })
+    })
+  }
+
+  data.history.forEach(msg=>{
+    if(msg.role==="user"){
+      box.innerHTML+=`<div class="userMsg"><b>You:</b> ${msg.content}</div>`
+    }else{
+      box.innerHTML+=`<div class="aiMsg"><b>AI:</b><br>${msg.content.replace(/\n/g,"<br>")}</div>`
+    }
+  })
+
+  box.scrollTop=box.scrollHeight
+}
+
+async function createNewChat(){
+  const response=await fetch("/new_chat")
+  const data=await response.json()
+  session_id=data.session_id
+  document.getElementById("outputBox").innerHTML=`
+    <div class="header-card">
+      <h1>New Career Conversation</h1>
+      <p>Upload a resume or start asking focused questions about your career options.</p>
+    </div>
+  `
+  loadChatList()
+}
+
+const form=document.getElementById("uploadForm")
+form.addEventListener("submit",async function(e){
+  e.preventDefault()
+  const loader=document.getElementById("loaderOverlay")
+  const text=document.getElementById("loaderText")
+
+  loader.style.display="flex"
+  text.innerText="Uploading Resume..."
+  startProgress()
+
+  const formData=new FormData(form)
+  const response=await fetch('/upload?session_id='+session_id,{method:'POST',body:formData})
+
+  text.innerText="Analyzing Resume..."
+  const data=await response.json()
+
+  finishProgress()
+  setTimeout(()=>loader.style.display="none",400)
+
+  let html="<h2>Role Suggestions</h2>"
+
+  if(data.batch_results){
+    data.batch_results.forEach(resume=>{
+      html+=`<h3>${resume.resume_name}</h3>`
+      resume.roles.forEach(item=>{
+        html+=`
+        <div class="roleCard">
+          <b>#${item.rank} ${item.title}</b><br>
+          Suitability Score: ${item.score}%<br><br>
+          ${item.description.replace(/\n/g,"<br>")}
+        </div>
+        `
+      })
+    })
+  }else{
+    data.results.forEach(item=>{
+      html+=`
+      <div class="roleCard">
+        <b>#${item.rank} ${item.title}</b><br>
+        Suitability Score: ${item.score}%<br><br>
+        ${item.description.replace(/\n/g,"<br>")}
+      </div>
+      `
+    })
+  }
+
+  document.getElementById("outputBox").innerHTML=html
+  setTimeout(()=>loadChatList(),250)
+})
+
+async function sendMessage(){
+  const input=document.getElementById("chatInput")
+  const message=input.value.trim()
+  if(message==="") return
+  if(!session_id){await createNewChat()}
+  input.value=""
+
+  const box=document.getElementById("outputBox")
+  box.innerHTML+=`<div class="userMsg"><b>You:</b> ${message}</div>`
+  box.innerHTML+=`<div class="aiMsg typing">AI is preparing a response...</div>`
+  box.scrollTop=box.scrollHeight
+
+  const response=await fetch('/chat',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({message:message,session_id:session_id})
+  })
+  const data=await response.json()
+
+  const typing=document.querySelector(".typing")
+  if(typing) typing.remove()
+
+  box.innerHTML+=`<div class="aiMsg"><b>AI:</b><br>${(data.reply||'').replace(/\n/g,"<br>")}</div>`
+  box.scrollTop=box.scrollHeight
+  loadChatList()
+}
+
+document.addEventListener("keydown",function(event){
+  if(event.key==="Enter"){
+    const active=document.activeElement
+    if(active.id==="chatInput"){
+      event.preventDefault()
+      sendMessage()
+    }
+    if(active.id==="resumeFile"){
+      event.preventDefault()
+      document.getElementById("uploadForm").requestSubmit()
+    }
+  }
+})
+
+loadChatList()
+if(session_id){loadHistory(session_id)}
+</script>
+</body>
+</html>

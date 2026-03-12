@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+jinja2
+python-multipart
+groq
+nltk
+scikit-learn
+PyPDF2
+python-docx
+python-dotenv
